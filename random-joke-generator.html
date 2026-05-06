@@ -1,0 +1,1014 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>😂 Random Joke Generator</title>
+    <style>
+        /* ================================================================
+           GLOBAL STYLES
+           ================================================================ */
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        :root {
+            --primary-color: #FF6B6B;
+            --secondary-color: #4ECDC4;
+            --accent-color: #FFE66D;
+            --dark-bg: #1A1A2E;
+            --light-bg: #16213E;
+            --text-primary: #FFFFFF;
+            --text-secondary: #B0B0B0;
+            --success-color: #4CAF50;
+            --error-color: #FF6B6B;
+            --shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--dark-bg) 0%, var(--light-bg) 100%);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+        
+        /* ================================================================
+           MAIN CONTAINER
+           ================================================================ */
+        
+        #app {
+            width: 100%;
+            max-width: 600px;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: var(--shadow);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            animation: fadeIn 0.6s ease-out;
+        }
+        
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        /* ================================================================
+           HEADER
+           ================================================================ */
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .title {
+            font-size: 2.5em;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+            animation: slideDown 0.6s ease-out;
+        }
+        
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .subtitle {
+            font-size: 0.95em;
+            color: var(--text-secondary);
+            margin-bottom: 5px;
+        }
+        
+        .category-label {
+            font-size: 0.85em;
+            color: var(--accent-color);
+            font-weight: 600;
+            margin-top: 8px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        /* ================================================================
+           CATEGORY BUTTONS
+           ================================================================ */
+        
+        .categories {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin: 25px 0;
+        }
+        
+        .category-btn {
+            padding: 10px 18px;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            background: transparent;
+            color: var(--text-primary);
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 0.9em;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            text-transform: capitalize;
+        }
+        
+        .category-btn:hover {
+            border-color: var(--secondary-color);
+            color: var(--secondary-color);
+            transform: translateY(-2px);
+        }
+        
+        .category-btn.active {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            border-color: transparent;
+            color: white;
+            box-shadow: 0 4px 15px rgba(255, 107, 107, 0.4);
+        }
+        
+        /* ================================================================
+           JOKE CONTAINER
+           ================================================================ */
+        
+        #jokeContainer {
+            background: linear-gradient(135deg, rgba(78, 205, 196, 0.1), rgba(255, 230, 109, 0.1));
+            border-radius: 15px;
+            padding: 30px;
+            margin: 25px 0;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            min-height: 120px;
+            display: none;
+            animation: slideUp 0.5s ease-out;
+        }
+        
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        #jokeDisplay {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .joke-content {
+            animation: jokeAppear 0.4s ease-out;
+        }
+        
+        @keyframes jokeAppear {
+            from {
+                opacity: 0;
+                transform: scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+        
+        .joke-text {
+            font-size: 1.1em;
+            line-height: 1.6;
+            color: var(--text-primary);
+            font-weight: 500;
+        }
+        
+        .joke-setup {
+            border-left: 4px solid var(--primary-color);
+            padding-left: 15px;
+        }
+        
+        .joke-punchline {
+            border-left: 4px solid var(--secondary-color);
+            padding-left: 15px;
+            display: none;
+        }
+        
+        .joke-punchline.reveal-animation {
+            display: block;
+            animation: punchlineReveal 0.6s ease-out;
+        }
+        
+        @keyframes punchlineReveal {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+        
+        .punchline-text {
+            color: var(--accent-color);
+            font-style: italic;
+            font-weight: 600;
+        }
+        
+        /* ================================================================
+           BUTTONS
+           ================================================================ */
+        
+        .button-group {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin: 25px 0;
+        }
+        
+        button {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 25px;
+            font-size: 0.95em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            display: none;
+        }
+        
+        #getJokeBtn {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            display: inline-block;
+            box-shadow: 0 4px 15px rgba(255, 107, 107, 0.3);
+        }
+        
+        #getJokeBtn:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(255, 107, 107, 0.4);
+        }
+        
+        #getJokeBtn:active:not(:disabled) {
+            transform: translateY(-1px);
+        }
+        
+        #getJokeBtn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        
+        #shareBtn,
+        #revealBtn {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--text-primary);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        #shareBtn:hover,
+        #revealBtn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            border-color: var(--secondary-color);
+            color: var(--secondary-color);
+            transform: translateY(-2px);
+        }
+        
+        #revealBtn.revealed {
+            background: rgba(255, 230, 109, 0.2);
+            border-color: var(--accent-color);
+            color: var(--accent-color);
+        }
+        
+        /* ================================================================
+           LOADING & ERROR STATES
+           ================================================================ */
+        
+        #loadingIndicator {
+            display: none;
+            text-align: center;
+            padding: 20px;
+            color: var(--text-secondary);
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 0.6; }
+            50% { opacity: 1; }
+        }
+        
+        .spinner {
+            display: inline-block;
+            width: 40px;
+            height: 40px;
+            border: 4px solid rgba(255, 255, 255, 0.1);
+            border-top-color: var(--primary-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 10px;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        #errorMessage {
+            display: none;
+            background: rgba(255, 107, 107, 0.1);
+            border: 2px solid var(--error-color);
+            color: var(--error-color);
+            padding: 15px;
+            border-radius: 10px;
+            margin: 15px 0;
+            text-align: center;
+            font-weight: 500;
+            animation: shake 0.5s ease-out;
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+        
+        /* ================================================================
+           STATISTICS
+           ================================================================ */
+        
+        .stats {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            flex-wrap: wrap;
+        }
+        
+        .stat {
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 1.8em;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .stat-label {
+            font-size: 0.85em;
+            color: var(--text-secondary);
+            margin-top: 5px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        /* ================================================================
+           KEYBOARD HINTS
+           ================================================================ */
+        
+        .keyboard-hints {
+            margin-top: 25px;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            font-size: 0.8em;
+            color: var(--text-secondary);
+            text-align: center;
+        }
+        
+        .keyboard-hints p {
+            margin: 5px 0;
+        }
+        
+        .keyboard-key {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-weight: 600;
+            color: var(--accent-color);
+        }
+        
+        /* ================================================================
+           RESPONSIVE DESIGN
+           ================================================================ */
+        
+        @media (max-width: 768px) {
+            #app {
+                padding: 25px;
+            }
+            
+            .title {
+                font-size: 2em;
+            }
+            
+            .joke-text {
+                font-size: 1em;
+            }
+            
+            .button-group {
+                gap: 10px;
+            }
+            
+            button {
+                padding: 10px 16px;
+                font-size: 0.85em;
+            }
+            
+            .stats {
+                gap: 15px;
+            }
+            
+            .stat-value {
+                font-size: 1.4em;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            #app {
+                padding: 15px;
+            }
+            
+            .title {
+                font-size: 1.8em;
+            }
+            
+            .categories {
+                gap: 8px;
+            }
+            
+            .category-btn {
+                padding: 8px 12px;
+                font-size: 0.8em;
+            }
+            
+            #jokeContainer {
+                padding: 15px;
+                min-height: 100px;
+            }
+            
+            .button-group {
+                flex-direction: column;
+            }
+            
+            button {
+                width: 100%;
+            }
+            
+            .keyboard-hints {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <!-- Header -->
+        <div class="header">
+            <h1 class="title">😂 Joke Generator</h1>
+            <p class="subtitle">Get a random laugh every time!</p>
+            <div class="category-label" id="categoryLabel">Category: Any</div>
+        </div>
+        
+        <!-- Category Selection -->
+        <div class="categories">
+            <button class="category-btn active" data-category="Any">Any</button>
+            <button class="category-btn" data-category="General">General</button>
+            <button class="category-btn" data-category="Programming">Programming</button>
+            <button class="category-btn" data-category="Knock-Knock">Knock-Knock</button>
+        </div>
+        
+        <!-- Error Message -->
+        <div id="errorMessage"></div>
+        
+        <!-- Loading Indicator -->
+        <div id="loadingIndicator">
+            <div class="spinner"></div>
+            <p>Loading joke...</p>
+        </div>
+        
+        <!-- Joke Container -->
+        <div id="jokeContainer">
+            <div id="jokeDisplay"></div>
+        </div>
+        
+        <!-- Main Buttons -->
+        <div class="button-group">
+            <button id="getJokeBtn">🎲 Get Joke</button>
+            <button id="shareBtn">📤 Share</button>
+            <button id="revealBtn">🎭 Reveal Punchline</button>
+        </div>
+        
+        <!-- Statistics -->
+        <div class="stats">
+            <div class="stat">
+                <div class="stat-value" id="jokeCounter">Total Jokes: 0</div>
+                <div class="stat-label">Jokes Generated</div>
+            </div>
+        </div>
+        
+        <!-- Keyboard Hints -->
+        <div class="keyboard-hints">
+            <p><span class="keyboard-key">SPACEBAR</span> - Get joke or reveal punchline</p>
+            <p><span class="keyboard-key">1-4</span> - Switch categories</p>
+        </div>
+    </div>
+    
+    <!-- Include JavaScript -->
+    <script>
+        /*
+        ================================================================================
+          RANDOM JOKE GENERATOR v2.0
+          Fully Functional Joke Generator with External API Integration
+          
+          Author: Mahmoud Sultan
+          Contact: 00201098772552
+          Language: Arabic / English
+          Compatibility: Modern JavaScript (ES6+)
+          
+          Description: Complete random joke generator using JokeAPI with categories,
+          sharing, keyboard shortcuts, and responsive UI.
+        ================================================================================
+        */
+        
+        // ============================================================================
+        // CONFIGURATION
+        // ============================================================================
+        
+        const CONFIG = {
+            apiUrl: "https://v2.jokeapi.dev/joke",
+            categories: ["Any", "General", "Programming", "Knock-Knock"],
+            apiCategories: {
+                "Any": "Any",
+                "General": "General",
+                "Programming": "Programming",
+                "Knock-Knock": "Knock-Knock"
+            },
+            settings: {
+                maxBlacklist: 0,
+                type: "single,twopart",
+                lang: "en"
+            },
+            ui: {
+                loadingText: "Loading joke...",
+                errorText: "Oops! Couldn't fetch joke. Try again!",
+                shareText: "Copied to clipboard! 📋",
+                revealText: "Reveal Punchline"
+            }
+        };
+        
+        // ============================================================================
+        // STATE MANAGEMENT
+        // ============================================================================
+        
+        let appState = {
+            currentJoke: null,
+            totalJokes: 0,
+            currentCategory: "Any",
+            isLoading: false,
+            isPunchlineRevealed: false,
+            jokeHistory: []
+        };
+        
+        // ============================================================================
+        // DOM ELEMENTS
+        // ============================================================================
+        
+        let domElements = {};
+        
+        function cacheDOMElements() {
+            domElements = {
+                // Containers
+                app: document.getElementById("app"),
+                jokeContainer: document.getElementById("jokeContainer"),
+                jokeDisplay: document.getElementById("jokeDisplay"),
+                
+                // Buttons
+                getJokeBtn: document.getElementById("getJokeBtn"),
+                shareBtn: document.getElementById("shareBtn"),
+                revealBtn: document.getElementById("revealBtn"),
+                categoryBtns: document.querySelectorAll(".category-btn"),
+                
+                // Stats
+                jokeCounter: document.getElementById("jokeCounter"),
+                categoryLabel: document.getElementById("categoryLabel"),
+                
+                // Loading & Error
+                loadingIndicator: document.getElementById("loadingIndicator"),
+                errorMessage: document.getElementById("errorMessage")
+            };
+        }
+        
+        // ============================================================================
+        // INITIALIZATION
+        // ============================================================================
+        
+        document.addEventListener("DOMContentLoaded", function() {
+            initializeApp();
+        });
+        
+        function initializeApp() {
+            cacheDOMElements();
+            attachEventListeners();
+            fetchJoke();
+            loadStatistics();
+            console.log("✅ Joke Generator initialized successfully!");
+        }
+        
+        // ============================================================================
+        // EVENT LISTENERS
+        // ============================================================================
+        
+        function attachEventListeners() {
+            domElements.getJokeBtn.addEventListener("click", fetchJoke);
+            domElements.shareBtn.addEventListener("click", shareJoke);
+            domElements.revealBtn.addEventListener("click", revealPunchline);
+            
+            domElements.categoryBtns.forEach(btn => {
+                btn.addEventListener("click", function() {
+                    handleCategoryChange(this);
+                });
+            });
+            
+            document.addEventListener("keydown", handleKeyboardShortcuts);
+            window.addEventListener("beforeunload", saveStatistics);
+        }
+        
+        // ============================================================================
+        // MAIN FUNCTIONS - JOKE FETCHING
+        // ============================================================================
+        
+        async function fetchJoke() {
+            if (appState.isLoading) return;
+            
+            try {
+                appState.isLoading = true;
+                showLoading(true);
+                hideError();
+                resetPunchlineState();
+                
+                const apiUrl = buildApiUrl();
+                console.log("🔄 Fetching joke from:", apiUrl);
+                
+                const response = await fetch(apiUrl);
+                
+                if (!response.ok) {
+                    throw new Error(`API error: ${response.status}`);
+                }
+                
+                const jokeData = await response.json();
+                
+                if (jokeData.error) {
+                    throw new Error(jokeData.message || "Could not fetch joke");
+                }
+                
+                appState.currentJoke = jokeData;
+                appState.totalJokes++;
+                
+                displayJoke(jokeData);
+                updateCounter();
+                saveStatistics();
+                
+                console.log("✅ Joke fetched successfully!");
+                
+            } catch (error) {
+                console.error("❌ Error fetching joke:", error);
+                showError(error.message);
+            } finally {
+                appState.isLoading = false;
+                showLoading(false);
+            }
+        }
+        
+        function buildApiUrl() {
+            const category = appState.currentCategory;
+            const categoryValue = CONFIG.apiCategories[category];
+            
+            const url = new URL(`${CONFIG.apiUrl}/${categoryValue}`);
+            url.searchParams.append("type", CONFIG.settings.type);
+            url.searchParams.append("lang", CONFIG.settings.lang);
+            
+            return url.toString();
+        }
+        
+        // ============================================================================
+        // JOKE DISPLAY
+        // ============================================================================
+        
+        function displayJoke(jokeData) {
+            try {
+                domElements.jokeDisplay.innerHTML = "";
+                
+                if (jokeData.type === "single") {
+                    displaySingleJoke(jokeData.joke);
+                    hidePunchlineButton();
+                } else if (jokeData.type === "twopart") {
+                    displayTwoPartJoke(jokeData.setup, jokeData.delivery);
+                    showPunchlineButton();
+                }
+                
+                domElements.jokeContainer.style.display = "block";
+                domElements.shareBtn.style.display = "inline-block";
+                
+            } catch (error) {
+                console.error("❌ Error displaying joke:", error);
+                showError("Could not display joke");
+            }
+        }
+        
+        function displaySingleJoke(jokeText) {
+            const jokeElement = document.createElement("div");
+            jokeElement.className = "joke-content joke-single";
+            jokeElement.innerHTML = `<p class="joke-text">${escapeHtml(jokeText)}</p>`;
+            domElements.jokeDisplay.appendChild(jokeElement);
+        }
+        
+        function displayTwoPartJoke(setup, delivery) {
+            const setupElement = document.createElement("div");
+            setupElement.className = "joke-content joke-setup";
+            setupElement.innerHTML = `<p class="joke-text">${escapeHtml(setup)}</p>`;
+            
+            const punchlineElement = document.createElement("div");
+            punchlineElement.className = "joke-content joke-punchline";
+            punchlineElement.id = "punchlineElement";
+            punchlineElement.innerHTML = `<p class="joke-text punchline-text">${escapeHtml(delivery)}</p>`;
+            punchlineElement.style.display = "none";
+            
+            domElements.jokeDisplay.appendChild(setupElement);
+            domElements.jokeDisplay.appendChild(punchlineElement);
+        }
+        
+        // ============================================================================
+        // PUNCHLINE REVEAL
+        // ============================================================================
+        
+        function revealPunchline() {
+            const punchlineElement = document.getElementById("punchlineElement");
+            
+            if (!punchlineElement) return;
+            
+            if (appState.isPunchlineRevealed) {
+                punchlineElement.style.display = "none";
+                appState.isPunchlineRevealed = false;
+                domElements.revealBtn.textContent = "🎭 " + CONFIG.ui.revealText;
+                domElements.revealBtn.classList.remove("revealed");
+            } else {
+                punchlineElement.style.display = "block";
+                appState.isPunchlineRevealed = true;
+                domElements.revealBtn.textContent = "🔒 Hide Punchline";
+                domElements.revealBtn.classList.add("revealed");
+                
+                setTimeout(() => {
+                    punchlineElement.classList.add("reveal-animation");
+                }, 10);
+            }
+        }
+        
+        function resetPunchlineState() {
+            appState.isPunchlineRevealed = false;
+            const punchlineElement = document.getElementById("punchlineElement");
+            if (punchlineElement) {
+                punchlineElement.classList.remove("reveal-animation");
+            }
+            if (domElements.revealBtn) {
+                domElements.revealBtn.textContent = "🎭 " + CONFIG.ui.revealText;
+                domElements.revealBtn.classList.remove("revealed");
+            }
+        }
+        
+        function showPunchlineButton() {
+            domElements.revealBtn.style.display = "inline-block";
+        }
+        
+        function hidePunchlineButton() {
+            domElements.revealBtn.style.display = "none";
+        }
+        
+        // ============================================================================
+        // SHARING
+        // ============================================================================
+        
+        function shareJoke() {
+            if (!appState.currentJoke) {
+                showError("No joke to share!");
+                return;
+            }
+            
+            const jokeText = getFormattedJoke();
+            
+            if (navigator.share) {
+                navigator.share({
+                    title: "😂 Check out this joke!",
+                    text: jokeText
+                }).catch(err => console.log("Share cancelled:", err));
+            } else {
+                copyToClipboard(jokeText);
+            }
+        }
+        
+        function getFormattedJoke() {
+            const joke = appState.currentJoke;
+            
+            if (joke.type === "single") {
+                return joke.joke;
+            } else {
+                return `${joke.setup}\n\n${joke.delivery}`;
+            }
+        }
+        
+        function copyToClipboard(text) {
+            navigator.clipboard.writeText(text)
+                .then(() => {
+                    showNotification(CONFIG.ui.shareText);
+                    console.log("✅ Joke copied to clipboard!");
+                })
+                .catch(err => {
+                    console.error("❌ Failed to copy:", err);
+                    showError("Could not copy to clipboard");
+                });
+        }
+        
+        // ============================================================================
+        // CATEGORY MANAGEMENT
+        // ============================================================================
+        
+        function handleCategoryChange(button) {
+            domElements.categoryBtns.forEach(btn => {
+                btn.classList.remove("active");
+            });
+            
+            button.classList.add("active");
+            
+            const category = button.getAttribute("data-category");
+            appState.currentCategory = category;
+            
+            if (domElements.categoryLabel) {
+                domElements.categoryLabel.textContent = `Category: ${category}`;
+            }
+            
+            console.log("📁 Category changed to:", category);
+            fetchJoke();
+        }
+        
+        // ============================================================================
+        // KEYBOARD SHORTCUTS
+        // ============================================================================
+        
+        function handleKeyboardShortcuts(event) {
+            if (event.code === "Space") {
+                event.preventDefault();
+                
+                if (appState.currentJoke && appState.currentJoke.type === "twopart" && !appState.isPunchlineRevealed) {
+                    revealPunchline();
+                } else {
+                    fetchJoke();
+                }
+            }
+            
+            if (event.code.startsWith("Digit")) {
+                const num = parseInt(event.code.replace("Digit", "")) - 1;
+                if (num >= 0 && num < CONFIG.categories.length) {
+                    const button = domElements.categoryBtns[num];
+                    if (button) {
+                        handleCategoryChange(button);
+                    }
+                }
+            }
+        }
+        
+        // ============================================================================
+        // UI FEEDBACK
+        // ============================================================================
+        
+        function showLoading(show) {
+            if (domElements.loadingIndicator) {
+                domElements.loadingIndicator.style.display = show ? "block" : "none";
+            }
+            domElements.getJokeBtn.disabled = show;
+        }
+        
+        function showError(message) {
+            if (domElements.errorMessage) {
+                domElements.errorMessage.textContent = `❌ ${message}`;
+                domElements.errorMessage.style.display = "block";
+            }
+        }
+        
+        function hideError() {
+            if (domElements.errorMessage) {
+                domElements.errorMessage.style.display = "none";
+            }
+        }
+        
+        function showNotification(message) {
+            const notification = document.createElement("div");
+            notification.className = "notification";
+            notification.textContent = message;
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: #4CAF50;
+                color: white;
+                padding: 15px 20px;
+                border-radius: 8px;
+                box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+                z-index: 1000;
+                animation: slideIn 0.3s ease-out;
+            `;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.style.animation = "slideOut 0.3s ease-in";
+                setTimeout(() => notification.remove(), 300);
+            }, 2000);
+        }
+        
+        // ============================================================================
+        // STATISTICS & PERSISTENCE
+        // ============================================================================
+        
+        function updateCounter() {
+            if (domElements.jokeCounter) {
+                domElements.jokeCounter.textContent = `Total Jokes: ${appState.totalJokes}`;
+            }
+        }
+        
+        function saveStatistics() {
+            try {
+                const stats = {
+                    totalJokes: appState.totalJokes,
+                    lastCategory: appState.currentCategory,
+                    timestamp: new Date().toISOString()
+                };
+                localStorage.setItem("jokeGeneratorStats", JSON.stringify(stats));
+                console.log("💾 Statistics saved!");
+            } catch (error) {
+                console.error("❌ Failed to save statistics:", error);
+            }
+        }
+        
+        function loadStatistics() {
+            try {
+                const stats = localStorage.getItem("jokeGeneratorStats");
+                if (stats) {
+                    const parsed = JSON.parse(stats);
+                    appState.totalJokes = parsed.totalJokes || 0;
+                    updateCounter();
+                    console.log("📊 Statistics loaded!");
+                }
+            } catch (error) {
+                console.error("❌ Failed to load statistics:", error);
+            }
+        }
+        
+        // ============================================================================
+        // UTILITY FUNCTIONS
+        // ============================================================================
+        
+        function escapeHtml(text) {
+            const map = {
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#039;"
+            };
+            return text.replace(/[&<>"']/g, m => map[m]);
+        }
+        
+        // ============================================================================
+        // END OF SCRIPT
+        // ============================================================================
+    </script>
+</body>
+</html>
